@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="62" height="14" viewBox="0 0 62 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="System indicators">
+<path id="Vector" d="M1 12V9H4V12H1ZM6 12V6H9V12H6ZM11 12V3H14V12H11ZM16 12V0H19V12H16Z" fill="#202820"/>
+<path id="Vector_2" d="M25 4C29.6667 0 34.3333 0 39 4M28 7C30.6667 4.33333 33.3333 4.33333 36 7M31 10H33" stroke-width="1.8" stroke-linecap="round" stroke="#202820"/>
+<path id="Vector_3" d="M47 1H56C57.6569 1 59 2.34315 59 4V9C59 10.6569 57.6569 12 56 12H47C45.3431 12 44 10.6569 44 9V4C44 2.34315 45.3431 1 47 1Z" stroke="#202820"/>
+<path id="Vector_4" d="M56 3H47C46.4477 3 46 3.44772 46 4V9C46 9.55228 46.4477 10 47 10H56C56.5523 10 57 9.55228 57 9V4C57 3.44772 56.5523 3 56 3Z" fill="#202820"/>
+<g id="Vector_5">
+<path d="M61 5V8Z" fill="black"/>
+<path d="M61 5V8" stroke-width="2" stroke="#202820"/>
+</g>
+</g>
+</svg>

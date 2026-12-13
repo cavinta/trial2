@@ -1,0 +1,38 @@
+<svg width="240" height="260" viewBox="0 0 240 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="240" height="260" fill="#DCE6D5"/>
+  <!-- Hair back -->
+  <path d="M62 126C62 72 86 42 120 42C154 42 178 72 178 126V198C178 212 166 220 152 220H88C74 220 62 212 62 198V126Z" fill="#3B332C"/>
+  <path d="M68 118C68 78 90 50 120 50C150 50 172 78 172 118V184H68V118Z" fill="#463D35"/>
+  <!-- Shoulders / Green shirt -->
+  <path d="M36 260C40 218 68 196 120 196C172 196 200 218 204 260H36Z" fill="#234F3E"/>
+  <path d="M92 196C98 210 109 216 120 216C131 216 142 210 148 196H92Z" fill="#326651"/>
+  <!-- Neck -->
+  <path d="M104 166H136V200C136 208 129 214 120 214C111 214 104 208 104 200V166Z" fill="#BE8A6B"/>
+  <path d="M104 166H136V180C128 186 112 186 104 180V166Z" fill="#AF7A5C"/>
+  <!-- Ears -->
+  <ellipse cx="77" cy="128" rx="8" ry="13" fill="#C49071"/>
+  <ellipse cx="163" cy="128" rx="8" ry="13" fill="#C49071"/>
+  <path d="M77 123C75 126 75 130 77 133" stroke="#9F6B4E" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M163 123C165 126 165 130 163 133" stroke="#9F6B4E" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- Face -->
+  <path d="M79 102C79 74 96 58 120 58C144 58 161 74 161 102V132C161 158 142 178 120 178C98 178 79 158 79 132V102Z" fill="#D19D7D"/>
+  <!-- Hair front parting -->
+  <path d="M77 108C77 72 95 48 120 48C145 48 163 72 163 108C156 84 139 74 121 63C115 76 92 86 77 108Z" fill="#3B332C"/>
+  <!-- Eyebrows -->
+  <path d="M90 107C95 103 104 103 110 106" stroke="#3B332C" stroke-width="3" stroke-linecap="round"/>
+  <path d="M130 106C136 103 145 103 150 107" stroke="#3B332C" stroke-width="3" stroke-linecap="round"/>
+  <!-- Eyes -->
+  <ellipse cx="100" cy="117" rx="8.5" ry="4.8" fill="#FFFFFF"/>
+  <ellipse cx="140" cy="117" rx="8.5" ry="4.8" fill="#FFFFFF"/>
+  <circle cx="100" cy="117" r="3.6" fill="#3B332C"/>
+  <circle cx="140" cy="117" r="3.6" fill="#3B332C"/>
+  <circle cx="101.5" cy="115.6" r="1.1" fill="#FFFFFF"/>
+  <circle cx="141.5" cy="115.6" r="1.1" fill="#FFFFFF"/>
+  <!-- Nose -->
+  <path d="M120 116V136C120 139 116 141 114 140" stroke="#A77052" stroke-width="2" stroke-linecap="round"/>
+  <!-- Smile -->
+  <path d="M107 152C112 158 128 158 133 152" fill="#B57564"/>
+  <path d="M107 152C113 154 127 154 133 152C127 157 113 157 107 152Z" fill="#9D5E4F"/>
+  <!-- White oval guide -->
+  <ellipse cx="120" cy="130" rx="86" ry="110" stroke="#FFFFFF" stroke-width="3"/>
+</svg>

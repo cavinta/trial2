@@ -1,0 +1,1232 @@
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+void main() {
+  runApp(const RideWiseApp());
+}
+
+class RideWiseApp extends StatelessWidget {
+  const RideWiseApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'RideWise',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        scaffoldBackgroundColor: const Color(0xFFF7F9F6),
+        textTheme: GoogleFonts.interTextTheme(),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF184938),
+          primary: const Color(0xFF184938),
+        ),
+        useMaterial3: true,
+      ),
+      home: const OnboardingLandingPage(),
+    );
+  }
+}
+
+class OnboardingOption {
+  final String id;
+  final String stepNumber;
+  final String category;
+  final String title;
+  final String description;
+  final String actionLabel;
+  final IconData icon;
+
+  const OnboardingOption({
+    required this.id,
+    required this.stepNumber,
+    required this.category,
+    required this.title,
+    required this.description,
+    required this.actionLabel,
+    required this.icon,
+  });
+}
+
+class OnboardingLandingPage extends StatefulWidget {
+  const OnboardingLandingPage({super.key});
+
+  @override
+  State<OnboardingLandingPage> createState() => _OnboardingLandingPageState();
+}
+
+class _OnboardingLandingPageState extends State<OnboardingLandingPage> {
+  int? _selectedIndex;
+  int _activeNavIndex = 0;
+
+  final List<OnboardingOption> _options = const [
+    OnboardingOption(
+      id: 'build_bike',
+      stepNumber: '01',
+      category: 'PERSONALIZE',
+      title: 'Create or build a bike',
+      description:
+          'Start with your body, riding style and preferences to shape a bike that feels made for you.',
+      actionLabel: 'Start building',
+      icon: Icons.directions_bike_rounded,
+    ),
+    OnboardingOption(
+      id: 'discover_community',
+      stepNumber: '02',
+      category: 'CONNECT',
+      title: 'Discover communities',
+      description:
+          'Find riders who share your pace, your routes and the way you like to ride—or create your own.',
+      actionLabel: 'Explore communities',
+      icon: Icons.groups_rounded,
+    ),
+    OnboardingOption(
+      id: 'find_fitter',
+      stepNumber: '03',
+      category: 'GET EXPERT HELP',
+      title: 'Find a professional fitter',
+      description:
+          'Connect with verified bicycle fitters who can help you ride with more comfort and confidence.',
+      actionLabel: 'Browse fitters',
+      icon: Icons.tune_rounded,
+    ),
+  ];
+
+  void _handleOptionSelect(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  void _handleNavSelect(int index) {
+    setState(() {
+      _activeNavIndex = index;
+    });
+  }
+
+  void _handleContinue() {
+    if (_selectedIndex == null) return;
+    final selectedOption = _options[_selectedIndex!];
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle_rounded, color: Color(0xFF86CE90)),
+            const SizedBox(width: 10),
+            Text(
+              'Proceeding to: ${selectedOption.title}',
+              style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+        backgroundColor: const Color(0xFF184938),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  void _handleSkip() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Skipped onboarding preferences',
+          style: GoogleFonts.inter(fontWeight: FontWeight.w600),
+        ),
+        backgroundColor: const Color(0xFF5E7065),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final bool isDesktop = constraints.maxWidth >= 900;
+
+        if (isDesktop) {
+          return Scaffold(
+            body: Row(
+              children: [
+                // Desktop Sidebar
+                _DesktopSidebar(
+                  activeNavIndex: _activeNavIndex,
+                  onNavSelect: _handleNavSelect,
+                ),
+                // Main Content Area
+                Expanded(
+                  child: Column(
+                    children: [
+                      // Top Header Bar with Account Ready badge
+                      const _DesktopHeader(),
+                      // Main Content Scrollable Area
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 56.0,
+                            vertical: 24.0,
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildHeadingSection(),
+                              const SizedBox(height: 36.0),
+                              _buildOptionsGrid(isDesktop: true),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Bottom Footer Bar
+                      _buildBottomFooter(
+                        onSkip: _handleSkip,
+                        onContinue: _handleContinue,
+                        selectedIndex: _selectedIndex,
+                        options: _options,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        } else {
+          // Mobile Portrait Layout
+          return Scaffold(
+            drawer: Drawer(
+              shape: const RoundedRectangleBorder(),
+              child: _DesktopSidebar(
+                activeNavIndex: _activeNavIndex,
+                onNavSelect: _handleNavSelect,
+              ),
+            ),
+            appBar: AppBar(
+              backgroundColor: const Color(0xFFF7F9F6),
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              leading: Builder(
+                builder: (context) => Container(
+                  margin: const EdgeInsets.all(8.0),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(12.0),
+                    border: Border.all(color: const Color(0xFFE4ECE5)),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0x0A000000),
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: IconButton(
+                    icon: const Icon(Icons.menu_rounded, color: Color(0xFF173629)),
+                    onPressed: () => Scaffold.of(context).openDrawer(),
+                    tooltip: 'Open Menu',
+                  ),
+                ),
+              ),
+              actions: const [
+                Padding(
+                  padding: EdgeInsets.only(right: 16.0),
+                  child: Center(child: _AccountReadyBadge()),
+                ),
+              ],
+            ),
+            body: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20.0,
+                      vertical: 16.0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeadingSection(),
+                        const SizedBox(height: 28.0),
+                        _buildOptionsGrid(isDesktop: false),
+                        const SizedBox(height: 20.0),
+                      ],
+                    ),
+                  ),
+                ),
+                _buildBottomFooter(
+                  onSkip: _handleSkip,
+                  onContinue: _handleContinue,
+                  selectedIndex: _selectedIndex,
+                  options: _options,
+                  isMobile: true,
+                ),
+              ],
+            ),
+          );
+        }
+      },
+    );
+  }
+
+  Widget _buildHeadingSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'YOUR NEXT CHAPTER',
+          style: GoogleFonts.manrope(
+            fontSize: 12.0,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+            color: const Color(0xFF637368),
+          ),
+        ),
+        const SizedBox(height: 12.0),
+        Text(
+          'Where would you like to\nbegin?',
+          style: GoogleFonts.manrope(
+            fontSize: 36.0,
+            fontWeight: FontWeight.w800,
+            height: 1.15,
+            color: const Color(0xFF152C22),
+            letterSpacing: -0.6,
+          ),
+        ),
+        const SizedBox(height: 16.0),
+        Text(
+          'Build your ideal bike, meet your cycling community, or find an expert who can\nhelp make every ride feel right.',
+          style: GoogleFonts.inter(
+            fontSize: 15.0,
+            height: 1.5,
+            color: const Color(0xFF5B6E63),
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildOptionsGrid({required bool isDesktop}) {
+    if (isDesktop) {
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: List.generate(_options.length, (index) {
+          final option = _options[index];
+          final isSelected = _selectedIndex == index;
+
+          return Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(
+                right: index < _options.length - 1 ? 20.0 : 0.0,
+              ),
+              child: OptionCard(
+                option: option,
+                isSelected: isSelected,
+                onTap: () => _handleOptionSelect(index),
+              ),
+            ),
+          );
+        }),
+      );
+    } else {
+      return Column(
+        children: List.generate(_options.length, (index) {
+          final option = _options[index];
+          final isSelected = _selectedIndex == index;
+
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index < _options.length - 1 ? 16.0 : 0.0,
+            ),
+            child: OptionCard(
+              option: option,
+              isSelected: isSelected,
+              onTap: () => _handleOptionSelect(index),
+            ),
+          );
+        }),
+      );
+    }
+  }
+
+  Widget _buildBottomFooter({
+    required VoidCallback onSkip,
+    required VoidCallback onContinue,
+    required int? selectedIndex,
+    required List<OnboardingOption> options,
+    bool isMobile = false,
+  }) {
+    final bool hasSelection = selectedIndex != null;
+    final selectedOption = hasSelection ? options[selectedIndex] : null;
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: isMobile ? 20.0 : 40.0,
+        vertical: 18.0,
+      ),
+      decoration: const BoxDecoration(
+        color: Color(0xFFF7F9F6),
+        border: Border(
+          top: BorderSide(
+            color: Color(0xFFE5EBE6),
+            width: 1.0,
+          ),
+        ),
+      ),
+      child: isMobile
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: onSkip,
+                        style: TextButton.styleFrom(
+                          padding: const EdgeInsets.symmetric(vertical: 14.0),
+                        ),
+                        child: Text(
+                          'Skip for now',
+                          style: GoogleFonts.inter(
+                            color: const Color(0xFF5B6E63),
+                            fontWeight: FontWeight.w600,
+                            fontSize: 14.0,
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12.0),
+                    Expanded(
+                      flex: 2,
+                      child: _ActionButton(
+                        hasSelection: hasSelection,
+                        label: hasSelection
+                            ? '${selectedOption!.actionLabel} →'
+                            : 'Choose an option →',
+                        onTap: onContinue,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10.0),
+                Text(
+                  'You can come back and update your preferences anytime.',
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.inter(
+                    fontSize: 12.0,
+                    color: const Color(0xFF75877C),
+                  ),
+                ),
+              ],
+            )
+          : Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'You can come back and update your preferences anytime.',
+                    style: GoogleFonts.inter(
+                      fontSize: 13.0,
+                      color: const Color(0xFF75877C),
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 16.0),
+                TextButton(
+                  onPressed: onSkip,
+                  child: Text(
+                    'Skip for now',
+                    style: GoogleFonts.inter(
+                      color: const Color(0xFF5B6E63),
+                      fontWeight: FontWeight.w600,
+                      fontSize: 14.0,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16.0),
+                _ActionButton(
+                  hasSelection: hasSelection,
+                  label: hasSelection
+                      ? '${selectedOption!.actionLabel} →'
+                      : 'Choose an option →',
+                  onTap: onContinue,
+                ),
+              ],
+            ),
+    );
+  }
+}
+
+class OptionCard extends StatefulWidget {
+  final OnboardingOption option;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const OptionCard({
+    super.key,
+    required this.option,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<OptionCard> createState() => _OptionCardState();
+}
+
+class _OptionCardState extends State<OptionCard> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isSelected = widget.isSelected;
+    final OnboardingOption option = widget.option;
+
+    // Background color
+    final Color bgColor =
+        isSelected ? const Color(0xFF184938) : Colors.white;
+
+    // Border color on selection & hover
+    final Color borderColor = isSelected
+        ? const Color(0xFF86CE90)
+        : (_isHovered ? const Color(0xFF86CE90) : const Color(0xFFE4ECE5));
+
+    final Color tagColor = isSelected
+        ? const Color(0xFF86CE90)
+        : const Color(0xFF75877C);
+
+    final Color titleColor =
+        isSelected ? Colors.white : const Color(0xFF152C22);
+
+    final Color descColor = isSelected
+        ? const Color(0xFFD3E4D7)
+        : const Color(0xFF5E7065);
+
+    final Color actionColor = isSelected
+        ? const Color(0xFF86CE90)
+        : const Color(0xFF152C22);
+
+    final Color iconBgColor = isSelected
+        ? const Color(0x3386CE90)
+        : const Color(0xFFEEF5EF);
+
+    final Color iconColor = isSelected
+        ? const Color(0xFF86CE90)
+        : const Color(0xFF152C22);
+
+    final Color arcColor = isSelected
+        ? const Color(0xFF103628)
+        : const Color(0xFFEEF5EF);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _isHovered ? 1.02 : 1.0,
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeInOut,
+            constraints: const BoxConstraints(minHeight: 335.0),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(24.0),
+              boxShadow: isSelected
+                  ? [
+                      BoxShadow(
+                        color: const Color(0xFF86CE90).withValues(alpha: 0.35),
+                        blurRadius: _isHovered ? 20 : 16,
+                        spreadRadius: _isHovered ? 2 : 1,
+                        offset: const Offset(0, 6),
+                      ),
+                    ]
+                  : [
+                      BoxShadow(
+                        color: _isHovered
+                            ? const Color(0xFF86CE90).withValues(alpha: 0.15)
+                            : Colors.black.withValues(alpha: 0.02),
+                        blurRadius: _isHovered ? 16 : 8,
+                        spreadRadius: _isHovered ? 1 : 0,
+                        offset: Offset(0, _isHovered ? 6 : 2),
+                      ),
+                    ],
+            ),
+            child: Stack(
+              children: [
+                // 1. Decorative Quarter-Circle in top right corner (Expands on hover)
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 250),
+                  curve: Curves.easeOutCubic,
+                  top: _isHovered ? -35 : -30,
+                  right: _isHovered ? -35 : -30,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOutCubic,
+                    width: _isHovered ? 140 : 120,
+                    height: _isHovered ? 140 : 120,
+                    decoration: BoxDecoration(
+                      color: arcColor,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                // 2. Radio selection indicator at top right with Hover Animation
+                Positioned(
+                  top: 20,
+                  right: 20,
+                  child: AnimatedScale(
+                    scale: _isHovered ? 1.15 : 1.0,
+                    duration: const Duration(milliseconds: 200),
+                    curve: Curves.easeOutCubic,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      width: 24,
+                      height: 24,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isSelected
+                            ? const Color(0xFF86CE90)
+                            : (_isHovered
+                                ? const Color(0xFFEAF5EC)
+                                : Colors.white),
+                        border: Border.all(
+                          color: isSelected
+                              ? const Color(0xFF86CE90)
+                              : (_isHovered
+                                  ? const Color(0xFF86CE90)
+                                  : const Color(0xFFD4E0D6)),
+                          width: 2.0,
+                        ),
+                        boxShadow: _isHovered
+                            ? [
+                                BoxShadow(
+                                  color: const Color(0xFF86CE90)
+                                      .withValues(alpha: 0.35),
+                                  blurRadius: 6,
+                                  spreadRadius: 1,
+                                ),
+                              ]
+                            : [],
+                      ),
+                      child: isSelected
+                          ? Center(
+                              child: Container(
+                                width: 8,
+                                height: 8,
+                                decoration: const BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Color(0xFF184938),
+                                ),
+                              ),
+                            )
+                          : null,
+                    ),
+                  ),
+                ),
+                // 3. Card Main Contents
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20.0,
+                    vertical: 22.0,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      // Top Section: Icon Box
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: iconBgColor,
+                          borderRadius: BorderRadius.circular(14.0),
+                        ),
+                        padding: option.id == 'build_bike'
+                            ? const EdgeInsets.all(10.0)
+                            : EdgeInsets.zero,
+                        child: option.id == 'build_bike'
+                            ? Image.asset(
+                                'lib/assets/BikeIcon.png',
+                                color: iconColor,
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) => Icon(
+                                  option.icon,
+                                  color: iconColor,
+                                  size: 24,
+                                ),
+                              )
+                            : Icon(
+                                option.icon,
+                                color: iconColor,
+                                size: 24,
+                              ),
+                      ),
+                      const SizedBox(height: 16.0),
+                      // Middle Section: Tag, Title, Description
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${option.stepNumber} / ${option.category}',
+                            style: GoogleFonts.manrope(
+                              fontSize: 11.0,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1.0,
+                              color: tagColor,
+                            ),
+                          ),
+                          const SizedBox(height: 8.0),
+                          Text(
+                            option.title,
+                            style: GoogleFonts.manrope(
+                              fontSize: 20.0,
+                              fontWeight: FontWeight.w800,
+                              color: titleColor,
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 10.0),
+                          Text(
+                            option.description,
+                            style: GoogleFonts.inter(
+                              fontSize: 13.0,
+                              color: descColor,
+                              height: 1.45,
+                            ),
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 16.0),
+                      // Bottom Section: Action Link
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              option.actionLabel,
+                              style: GoogleFonts.manrope(
+                                fontSize: 13.0,
+                                fontWeight: FontWeight.w700,
+                                color: actionColor,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            curve: Curves.easeOutCubic,
+                            margin: EdgeInsets.only(
+                              left: _isHovered ? 6.0 : 4.0,
+                            ),
+                            child: Text(
+                              '→',
+                              style: GoogleFonts.inter(
+                                fontSize: 13.0,
+                                fontWeight: FontWeight.w700,
+                                color: actionColor,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                // 4. OVERLAY BORDER: Placed LAST in stack to guarantee the border renders 100% on top of top-right quarter-circle!
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(24.0),
+                        border: Border.all(
+                          color: borderColor,
+                          width: isSelected ? 2.0 : (_isHovered ? 2.0 : 1.0),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionButton extends StatefulWidget {
+  final bool hasSelection;
+  final String label;
+  final VoidCallback onTap;
+
+  const _ActionButton({
+    required this.hasSelection,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  State<_ActionButton> createState() => _ActionButtonState();
+}
+
+class _ActionButtonState extends State<_ActionButton> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedScale(
+        scale: (widget.hasSelection && _isHovered) ? 1.03 : 1.0,
+        duration: const Duration(milliseconds: 150),
+        child: ElevatedButton(
+          onPressed: widget.hasSelection ? widget.onTap : null,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: widget.hasSelection
+                ? (_isHovered
+                    ? const Color(0xFF103628)
+                    : const Color(0xFF184938))
+                : const Color(0xFFE2E7E3),
+            foregroundColor:
+                widget.hasSelection ? Colors.white : const Color(0xFF94A198),
+            disabledBackgroundColor: const Color(0xFFE2E7E3),
+            disabledForegroundColor: const Color(0xFF94A198),
+            elevation: widget.hasSelection ? (_isHovered ? 4 : 2) : 0,
+            shadowColor: const Color(0x40184938),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 20.0,
+              vertical: 16.0,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16.0),
+            ),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              widget.label,
+              maxLines: 1,
+              style: GoogleFonts.manrope(
+                fontSize: 14.0,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AccountReadyBadge extends StatelessWidget {
+  const _AccountReadyBadge();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 8.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFFEEF5EF),
+        borderRadius: BorderRadius.circular(20.0),
+        border: Border.all(color: const Color(0xFFE2EFE5)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 7,
+            height: 7,
+            decoration: const BoxDecoration(
+              color: Color(0xFF4CAF50),
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 8.0),
+          Text(
+            'ACCOUNT READY',
+            style: GoogleFonts.manrope(
+              fontSize: 11.0,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.8,
+              color: const Color(0xFF27543E),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DesktopHeader extends StatelessWidget {
+  const _DesktopHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 24.0, right: 56.0),
+      child: Align(
+        alignment: Alignment.topRight,
+        child: const _AccountReadyBadge(),
+      ),
+    );
+  }
+}
+
+class _DesktopSidebar extends StatelessWidget {
+  final int activeNavIndex;
+  final ValueChanged<int> onNavSelect;
+
+  const _DesktopSidebar({
+    required this.activeNavIndex,
+    required this.onNavSelect,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 275,
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(
+          right: BorderSide(
+            color: Color(0xFFE5EBE6),
+            width: 1.0,
+          ),
+        ),
+      ),
+      padding: const EdgeInsets.all(24.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Logo Header
+          const _SidebarLogoHeader(),
+          const SizedBox(height: 36.0),
+
+          // EXPLORE Section
+          Text(
+            'EXPLORE',
+            style: GoogleFonts.manrope(
+              fontSize: 11.0,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: const Color(0xFF8A998E),
+            ),
+          ),
+          const SizedBox(height: 12.0),
+          _SidebarNavItem(
+            icon: Icons.groups_outlined,
+            selectedIcon: Icons.groups_rounded,
+            label: 'Discover Community',
+            isSelected: activeNavIndex == 0,
+            onTap: () => onNavSelect(0),
+          ),
+          const SizedBox(height: 6.0),
+          _SidebarNavItem(
+            icon: Icons.add_rounded,
+            selectedIcon: Icons.add_circle_rounded,
+            label: 'Start a Community',
+            isSelected: activeNavIndex == 1,
+            onTap: () => onNavSelect(1),
+          ),
+          const SizedBox(height: 6.0),
+          _SidebarNavItem(
+            icon: Icons.info_outline_rounded,
+            selectedIcon: Icons.info_rounded,
+            label: 'About',
+            isSelected: activeNavIndex == 2,
+            onTap: () => onNavSelect(2),
+          ),
+
+          const SizedBox(height: 32.0),
+
+          // YOUR COMMUNITIES Section
+          Row(
+            children: [
+              Text(
+                'YOUR COMMUNITIES',
+                style: GoogleFonts.manrope(
+                  fontSize: 11.0,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 1.0,
+                  color: const Color(0xFF8A998E),
+                ),
+              ),
+              const Spacer(),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8.0, vertical: 2.0),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEEF5EF),
+                  borderRadius: BorderRadius.circular(10.0),
+                ),
+                child: Text(
+                  '0',
+                  style: GoogleFonts.inter(
+                    fontSize: 11.0,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF5E7065),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12.0),
+          // Empty state box
+          const _SidebarCommunityBox(),
+
+          const Spacer(),
+
+          // Bottom Green Card
+          const _SidebarBottomCard(),
+        ],
+      ),
+    );
+  }
+}
+
+class _SidebarLogoHeader extends StatelessWidget {
+  const _SidebarLogoHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: const Color(0xFF184938),
+            borderRadius: BorderRadius.circular(14.0),
+          ),
+          padding: const EdgeInsets.all(9.0),
+          child: Image.asset(
+            'lib/assets/BikeIcon.png',
+            fit: BoxFit.contain,
+            errorBuilder: (context, error, stackTrace) => const Icon(
+              Icons.directions_bike_rounded,
+              color: Color(0xFF86CE90),
+              size: 26,
+            ),
+          ),
+        ),
+        const SizedBox(width: 14.0),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'RideWise',
+              style: GoogleFonts.manrope(
+                fontSize: 22.0,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF152C22),
+                letterSpacing: -0.3,
+              ),
+            ),
+            const SizedBox(height: 2.0),
+            Text(
+              'MADE FOR YOUR RIDE',
+              style: GoogleFonts.manrope(
+                fontSize: 10.0,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.0,
+                color: const Color(0xFF75877C),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _SidebarNavItem extends StatefulWidget {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  const _SidebarNavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  @override
+  State<_SidebarNavItem> createState() => _SidebarNavItemState();
+}
+
+class _SidebarNavItemState extends State<_SidebarNavItem> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isSelected = widget.isSelected;
+
+    final Color bgColor = isSelected
+        ? const Color(0xFFEEF5EF)
+        : (_isHovered ? const Color(0xFFEEF5EF) : Colors.transparent);
+
+    final Color iconColor = (isSelected || _isHovered)
+        ? const Color(0xFF184938)
+        : const Color(0xFF5E7065);
+
+    final Color textColor = (isSelected || _isHovered)
+        ? const Color(0xFF184938)
+        : const Color(0xFF3B4D42);
+
+    final FontWeight fontWeight =
+        (isSelected || _isHovered) ? FontWeight.w700 : FontWeight.w500;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 14.0, vertical: 10.0),
+          decoration: BoxDecoration(
+            color: bgColor,
+            borderRadius: BorderRadius.circular(14.0),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                isSelected ? widget.selectedIcon : widget.icon,
+                size: 20,
+                color: iconColor,
+              ),
+              const SizedBox(width: 12.0),
+              Text(
+                widget.label,
+                style: GoogleFonts.inter(
+                  fontSize: 13.0,
+                  fontWeight: fontWeight,
+                  color: textColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarCommunityBox extends StatefulWidget {
+  const _SidebarCommunityBox();
+
+  @override
+  State<_SidebarCommunityBox> createState() => _SidebarCommunityBoxState();
+}
+
+class _SidebarCommunityBoxState extends State<_SidebarCommunityBox> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        padding: const EdgeInsets.all(16.0),
+        decoration: BoxDecoration(
+          color: _isHovered ? const Color(0xFFEEF5EF) : const Color(0xFFFAFCFA),
+          borderRadius: BorderRadius.circular(16.0),
+          border: Border.all(
+            color: _isHovered ? const Color(0xFF86CE90) : const Color(0xFFE5EBE6),
+          ),
+        ),
+        child: Column(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: const BoxDecoration(
+                color: Color(0xFFEEF5EF),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.groups_outlined,
+                size: 18,
+                color: Color(0xFF152C22),
+              ),
+            ),
+            const SizedBox(height: 10.0),
+            Text(
+              'Your circles will live here',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.manrope(
+                fontSize: 13.0,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF152C22),
+              ),
+            ),
+            const SizedBox(height: 4.0),
+            Text(
+              'Join a community to see it in your list.',
+              textAlign: TextAlign.center,
+              style: GoogleFonts.inter(
+                fontSize: 11.0,
+                color: const Color(0xFF75877C),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SidebarBottomCard extends StatelessWidget {
+  const _SidebarBottomCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16.0),
+      decoration: BoxDecoration(
+        color: const Color(0xFF184938),
+        borderRadius: BorderRadius.circular(16.0),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'RIDE TOGETHER',
+            style: GoogleFonts.manrope(
+              fontSize: 11.0,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 1.0,
+              color: const Color(0xFF86CE90),
+            ),
+          ),
+          const SizedBox(height: 6.0),
+          Text(
+            'Good rides are even better with the right people.',
+            style: GoogleFonts.inter(
+              fontSize: 12.0,
+              color: Colors.white,
+              height: 1.35,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
